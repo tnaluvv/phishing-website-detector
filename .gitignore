@@ -30,3 +30,5 @@ artifacts/
 .ipynb_checkpoints/
 .DS_Store
 Thumbs.db
+.superpowers/
+.uv-cache/
