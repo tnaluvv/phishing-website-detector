@@ -1,7 +1,7 @@
 # Initial design proposal
 
 Date: 2026-10-11
-Status: Proposed; not yet approved for implementation.
+Status: Architecture approved by the user on 2026-10-11. Implementation plan pending review.
 
 ## Agreed context
 
@@ -73,7 +73,8 @@ prediction consistency. Synthetic fixture metrics are not research results.
 
 No minimum accuracy is promised before collecting and evaluating real data.
 
-## Next decision
+## Next step
 
-Confirm URL-only detection as the first milestone. Dataset selection and the
-implementation plan follow that decision.
+URL-only detection is approved as the first milestone. Review the implementation
+plan before implementation. Select a real research dataset separately, recording
+its provenance and permissions before using it for thesis experiments.

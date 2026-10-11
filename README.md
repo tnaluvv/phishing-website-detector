@@ -19,8 +19,9 @@ reproducible experiments, error analysis, and a demonstrable application.
 ## Proposed first milestone
 
 Start with URL-based detection using lexical features extracted without visiting
-the submitted website. This is a proposed baseline, pending design review.
-See [the initial design proposal](docs/design-proposal.md).
+the submitted website. This architecture was approved on 2026-10-11.
+See [the approved design](docs/design-proposal.md) and
+[the implementation plan](docs/superpowers/plans/2026-10-11-url-detector.md).
 
 ## Research principles
 
@@ -36,7 +37,7 @@ See [the initial design proposal](docs/design-proposal.md).
 ## Repository contents
 
 - `docs/`: project design and research documentation.
-- Application code, tests, and experiment tooling will follow design approval.
+- Application code, tests, and experiment tooling will follow implementation-plan review.
 
 ## Current limitations
 
