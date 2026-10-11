@@ -103,7 +103,12 @@ research success criteria or justify claims in the thesis.
 
 ## Execution handoff
 
-Plan status: awaiting user review and execution-method choice.
+Plan status: approved and executed natively on 2026-10-11. Task 1 (URL features),
+Task 2 (data/splits), Task 3 (training), and Task 4 (CLI/evaluation) are implemented.
+The checklists above retain the original plan; this completion note records actual
+delivery. User additions: Pandas, Gradient Boosting, Streamlit and UCI PhiUSIIL;
+Jupyter explicitly excluded. Python 3.12 replaces the initial 3.11 floor to match
+the resolved dependency lock. Streamlit and importer tests extend verification.
 Recommended method: native execution in this chat, because all four tasks share
 URL, dataset, and model interfaces. Subagent-driven execution is an alternative
 with separate implementer/reviewer contexts and greater coordination overhead.

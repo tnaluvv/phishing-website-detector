@@ -81,6 +81,8 @@ It does not download or visit submitted websites.
 See [experiment documentation](docs/experiments.md). Validation scores select the
 model; the test set is evaluated separately. Do not tune on test results.
 Raw datasets, URL-level reports, and model binaries are deliberately not committed.
+Measured initial results and a concrete out-of-dataset false positive are recorded
+in [the first experiment report](docs/first-experiment.md).
 
 ## Current limitations
 
