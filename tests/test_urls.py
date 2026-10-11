@@ -30,3 +30,15 @@ def test_grouping_is_offline(monkeypatch):
     assert domain_group('https://bob.github.io') == 'bob.github.io'
     assert domain_group('http://127.0.0.1') == '127.0.0.1'
     assert domain_group('http://localhost') == 'localhost'
+
+
+def test_modern_unicode_domains_are_not_conflated():
+    assert normalize_url('https://faß.de') == 'https://xn--fa-hia.de'
+    assert normalize_url('https://faß.de') != normalize_url('https://fass.de')
+    assert domain_group('https://faß.de') == domain_group('https://xn--fa-hia.de')
+
+
+@pytest.mark.parametrize('host', ['127.1', '2130706433', '0177.0.0.1', '0x7f000001', '999.1.2.3'])
+def test_noncanonical_ip_literals_are_rejected(host):
+    with pytest.raises(ValueError, match='IP'):
+        normalize_url('http://' + host)

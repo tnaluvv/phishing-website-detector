@@ -73,7 +73,7 @@ def train(csv_path: Path, output_dir: Path, seed: int = 42, synthetic: bool = Fa
         'split_counts': {name: len(rows) for name, rows in parts.items()},
         'feature_names': FEATURE_NAMES, 'validation_metrics': validation, 'parameters': parameters,
         'python': platform.python_version(), 'package_version': __version__, 'git_revision': revision,
-        'dependencies': {name: importlib.metadata.version(name) for name in ('scikit-learn', 'numpy', 'tldextract', 'joblib', 'pandas')},
+        'dependencies': {name: importlib.metadata.version(name) for name in ('scikit-learn', 'numpy', 'tldextract', 'joblib', 'pandas', 'idna')},
         'psl_sha256': hashlib.sha256(importlib.resources.files('tldextract').joinpath('.tld_set_snapshot').read_bytes()).hexdigest()}
     write_json(output_dir / 'validation-metrics.json', validation)
     write_json(output_dir / 'manifest.json', manifest)

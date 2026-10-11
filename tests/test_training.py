@@ -46,3 +46,27 @@ def test_artifact_validation(tmp_path):
         joblib.dump(payload, path)
         with pytest.raises(ValueError):
             load_model(path)
+
+
+def test_incompatible_runtime_is_rejected(training_csv, tmp_path):
+    from phishing_detector.artifacts import verified_run
+    path = train(training_csv, tmp_path / 'run')
+    manifest = json.loads(path.read_text())
+    manifest['dependencies']['scikit-learn'] = '0.0.0'
+    path.write_text(json.dumps(manifest))
+    with pytest.raises(ValueError, match='[Vv]ersion'):
+        verified_run(path.parent)
+
+
+def test_old_sklearn_pickle_is_rejected(tmp_path, monkeypatch):
+    import sklearn.base
+    from sklearn.dummy import DummyClassifier
+    from phishing_detector.features import FEATURE_NAMES
+    model = DummyClassifier().fit([[0], [1]], [0, 1])
+    path = tmp_path / 'old.joblib'
+    with monkeypatch.context() as patch:
+        patch.setattr(sklearn.base, '__version__', '0.0.0')
+        joblib.dump({'schema_version': 1, 'feature_names': FEATURE_NAMES,
+                    'dataset_sha256': 'test', 'estimator': model}, path)
+    with pytest.raises(ValueError, match='[Vv]ersion'):
+        load_model(path)

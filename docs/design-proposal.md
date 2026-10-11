@@ -1,7 +1,11 @@
 # Initial design proposal
 
 Date: 2026-10-11
-Status: Architecture approved by the user on 2026-10-11. Implementation plan pending review.
+Status: Architecture and implementation approved by the user on 2026-10-11.
+
+User scope update: use Pandas/NumPy, compare Logistic Regression, Random Forest
+and Gradient Boosting, build a Streamlit interface, and use UCI PhiUSIIL with
+URL-derived features. VS Code is the development environment; Jupyter is excluded.
 
 ## Agreed context
 
@@ -52,8 +56,8 @@ Only locally produced, trusted model artifacts will be loaded.
 
 ## Demonstration interface
 
-Start with a command-line interface for training, evaluation, and single-URL
-prediction. Add a small web interface after the pipeline works with real data.
+Provide a command-line interface for training, evaluation, and single-URL
+prediction and a small local Streamlit web interface using the same saved model.
 Any displayed probability must be described as a model estimate and its
 calibration must be assessed before treating it as a confidence measure.
 

@@ -1,8 +1,11 @@
 """Load only trusted local joblib files; validation is not a pickle sandbox."""
 import hashlib
 import json
+import importlib.metadata
+import warnings
 from pathlib import Path
 import joblib
+from sklearn.exceptions import InconsistentVersionWarning
 from .features import FEATURE_NAMES
 
 
@@ -19,7 +22,12 @@ def write_json(path: Path, value: dict) -> None:
 
 
 def load_model(path: Path) -> dict:
-    payload = joblib.load(path)
+    try:
+        with warnings.catch_warnings():
+            warnings.simplefilter('error', InconsistentVersionWarning)
+            payload = joblib.load(path)
+    except InconsistentVersionWarning as exc:
+        raise ValueError('Model version is incompatible; retrain using the current environment') from exc
     if not isinstance(payload, dict) or payload.get('schema_version') != 1:
         raise ValueError('Unsupported model artifact schema')
     if tuple(payload.get('feature_names', ())) != FEATURE_NAMES:
@@ -33,6 +41,10 @@ def verified_run(run_dir: Path) -> tuple[dict, dict]:
     manifest = json.loads((run_dir / 'manifest.json').read_text(encoding='utf-8'))
     if manifest.get('schema_version') != 1:
         raise ValueError('Unsupported run schema')
+    dependencies = manifest.get('dependencies', {})
+    for name in ('scikit-learn', 'numpy', 'joblib', 'tldextract', 'idna'):
+        if dependencies.get(name) != importlib.metadata.version(name):
+            raise ValueError(f'Version mismatch for {name}; restore the locked environment or retrain')
     for filename, key in [('model.joblib', 'model_sha256'), ('splits.csv', 'split_sha256')]:
         if file_hash(run_dir / filename) != manifest.get(key):
             raise ValueError(f'Run integrity check failed: {filename}')
