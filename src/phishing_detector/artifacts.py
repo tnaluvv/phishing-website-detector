@@ -7,6 +7,7 @@ from pathlib import Path
 import joblib
 from sklearn.exceptions import InconsistentVersionWarning
 from .features import FEATURE_NAMES
+from .contracts import PREPROCESSING_VERSION
 
 
 def file_hash(path: Path) -> str:
@@ -30,6 +31,8 @@ def load_model(path: Path) -> dict:
         raise ValueError('Model version is incompatible; retrain using the current environment') from exc
     if not isinstance(payload, dict) or payload.get('schema_version') != 1:
         raise ValueError('Unsupported model artifact schema')
+    if payload.get('preprocessing_version') != PREPROCESSING_VERSION:
+        raise ValueError('Preprocessing version changed; retrain the model with the current URL rules')
     if tuple(payload.get('feature_names', ())) != FEATURE_NAMES:
         raise ValueError('Model feature schema does not match this application')
     if not hasattr(payload.get('estimator'), 'predict') or not payload.get('dataset_sha256'):
@@ -41,6 +44,8 @@ def verified_run(run_dir: Path) -> tuple[dict, dict]:
     manifest = json.loads((run_dir / 'manifest.json').read_text(encoding='utf-8'))
     if manifest.get('schema_version') != 1:
         raise ValueError('Unsupported run schema')
+    if manifest.get('preprocessing_version') != PREPROCESSING_VERSION:
+        raise ValueError('Preprocessing version changed; retrain the model with the current URL rules')
     dependencies = manifest.get('dependencies', {})
     for name in ('scikit-learn', 'numpy', 'joblib', 'tldextract', 'idna'):
         if dependencies.get(name) != importlib.metadata.version(name):
@@ -51,4 +56,6 @@ def verified_run(run_dir: Path) -> tuple[dict, dict]:
     payload = load_model(run_dir / 'model.joblib')
     if payload['dataset_sha256'] != manifest.get('dataset_sha256'):
         raise ValueError('Model and dataset manifest do not match')
+    if payload.get('training_coverage') != manifest.get('training_coverage') or not isinstance(manifest.get('training_coverage'), dict):
+        raise ValueError('Training coverage is missing or does not match the model')
     return manifest, payload

@@ -10,7 +10,7 @@ st.set_page_config(page_title='Phishing Website Detector', page_icon='🔎')
 st.title('Phishing Website Detector')
 st.write('Check a URL using a machine learning model trained on lexical URL features.')
 st.caption('The website is not opened. A prediction is an estimate, not a guarantee of safety.')
-model_path = Path(os.environ.get('PHISHING_MODEL_PATH', 'artifacts/phiusiil-v1/model.joblib'))
+model_path = Path(os.environ.get('PHISHING_MODEL_PATH', 'artifacts/pwd2021-v2/model.joblib'))
 if not model_path.is_file():
     st.warning('No trained model is available. Train a model first; see the README for setup commands.')
 else:
@@ -22,7 +22,10 @@ else:
             result = predict(url, model_path)
             if result['synthetic']:
                 st.warning('Demonstration model trained on synthetic data. Do not use it for real decisions.')
-            st.info('Model estimate: ' + ('Potential phishing' if result['predicted_label'] else 'Likely legitimate'))
+            if result['prediction'] == 'inconclusive':
+                st.warning('Inconclusive — not enough comparable training examples for this type of URL.')
+            else:
+                st.info('Model estimate: ' + ('Potential phishing' if result['predicted_label'] else 'Likely legitimate'))
             st.caption(result['limitation'])
         except (ValueError, OSError, KeyError) as exc:
             st.error(f'Cannot check this URL: {exc}')

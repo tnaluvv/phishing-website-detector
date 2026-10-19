@@ -21,3 +21,12 @@ def test_features_have_meaning_and_stable_order():
 def test_invalid_url_cannot_be_featurized():
     with pytest.raises(ValueError):
         extract_features('javascript:alert(1)')
+
+
+@pytest.mark.parametrize('base', ['https://www.google.com', 'https://www.coursera.org'])
+@pytest.mark.parametrize('query', ['', '?q=Machine%20Learning&Token=AbC'])
+def test_equivalent_root_urls_produce_identical_features(base, query):
+    without_slash = extract_features(base + query)
+    with_slash = extract_features(base + '/' + query + '#section')
+    assert without_slash == with_slash
+    assert with_slash['path_length'] == 0

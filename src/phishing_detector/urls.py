@@ -37,7 +37,10 @@ def normalize_url(raw: str) -> str:
             authority += f':{port}'
         if '@' in parts.netloc:
             authority = parts.netloc.rsplit('@', 1)[0] + '@' + authority
-        return urlunsplit((parts.scheme.lower(), authority, parts.path, parts.query, ''))
+        # HTTP(S) requests use the same root resource for an empty path and '/'.
+        # Other trailing slashes can identify different resources and are preserved.
+        path = '' if parts.path == '/' else parts.path
+        return urlunsplit((parts.scheme.lower(), authority, path, parts.query, ''))
     except (UnicodeError, ValueError) as exc:
         raise ValueError(f'Invalid URL: {exc}') from exc
 

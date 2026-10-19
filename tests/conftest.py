@@ -8,6 +8,9 @@ def training_csv(tmp_path):
     with path.open('w', encoding='utf-8', newline='') as stream:
         writer = csv.writer(stream)
         writer.writerow(['url', 'label'])
-        for i in range(80):
-            writer.writerow([f'https://site{i}.com/' + ('login-123?verify=1' if i % 2 else 'about'), i % 2])
+        for i in range(240):
+            label = i % 2
+            suffix = ['', f'/{"login" if label else "about"}/{i}',
+                      f'/search?q={"verify" if label else "course"}{i}'][(i // 2) % 3]
+            writer.writerow([f'https://site{i}.com' + suffix, label])
     return path

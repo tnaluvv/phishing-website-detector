@@ -7,7 +7,7 @@ from phishing_detector.urls import normalize_url, domain_group
     (' HTTPS://Example.COM/a?x=1#part ', 'https://example.com/a?x=1'),
     ('https://bücher.de/X', 'https://xn--bcher-kva.de/X'),
     ('http://[::1]:80/a', 'http://[::1]:80/a'),
-    ('http://user:pass@example.com:8080/', 'http://user:pass@example.com:8080/'),
+    ('http://user:pass@example.com:8080/', 'http://user:pass@example.com:8080'),
 ])
 def test_normalization(raw, expected):
     assert normalize_url(raw) == expected
@@ -42,3 +42,23 @@ def test_modern_unicode_domains_are_not_conflated():
 def test_noncanonical_ip_literals_are_rejected(host):
     with pytest.raises(ValueError, match='IP'):
         normalize_url('http://' + host)
+
+
+@pytest.mark.parametrize('base', [
+    'https://www.google.com',
+    'https://www.coursera.org',
+    'http://example.com',
+    'http://user:pass@example.com:8080',
+    'http://[::1]:80',
+])
+@pytest.mark.parametrize('suffix', ['', '?q=Machine%20Learning&Token=AbC#section'])
+def test_root_slash_is_canonicalized_without_changing_query(base, suffix):
+    expected = base + suffix.split('#', 1)[0]
+    assert normalize_url(base + suffix) == expected
+    assert normalize_url(base + '/' + suffix) == expected
+
+
+@pytest.mark.parametrize('path', ['/learn', '/learn/', '//', '/Course/Intro/'])
+def test_non_root_paths_preserve_slashes_and_case(path):
+    url = 'https://www.coursera.org' + path + '?Token=AbC%2F'
+    assert normalize_url(url + '#lesson') == url

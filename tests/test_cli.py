@@ -16,7 +16,7 @@ def test_end_to_end(training_csv, tmp_path, capsys):
     assert (run / 'test-predictions.csv').exists()
     assert (run / 'errors.csv').exists()
     assert main(['predict', '--url', 'https://example.com', '--model', str(run / 'model.joblib')]) == 0
-    result = predict('https://example.com', run / 'model.joblib')
+    result = predict('https://example.com/about', run / 'model.joblib')
     assert result['predicted_label'] in (0, 1)
     assert result['synthetic'] is True
     with pytest.raises(ValueError, match='already'):
