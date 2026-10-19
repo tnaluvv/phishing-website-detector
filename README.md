@@ -4,9 +4,10 @@
 
 ## Project status
 
-Working local prototype: URL validation, domain-isolated data splits, comparison
-of Logistic Regression, Random Forest and Gradient Boosting, held-out evaluation,
-and a Streamlit interface. PhiUSIIL (UCI) is the selected research dataset.
+Working local research prototype: URL validation, domain-isolated data splits,
+comparison of Logistic Regression, Random Forest and Gradient Boosting, held-out
+evaluation, and a Streamlit interface. The current model uses PWD2021, with
+legitimate full-path and query URLs. PhiUSIIL remains a historical baseline.
 
 The thesis and project documentation are written in English. Working discussions
 and explanations are in Russian. The target submission is May 2027.
@@ -14,35 +15,30 @@ and explanations are in Russian. The target submission is May 2027.
 ## Objective
 
 Develop and evaluate a machine learning system for detecting phishing websites.
-The work will include a literature review, documented dataset preparation,
+The project combines a literature review, documented data preparation,
 reproducible experiments, error analysis, and a demonstrable application.
-
-## Proposed first milestone
-
-Start with URL-based detection using lexical features extracted without visiting
-the submitted website. This architecture was approved on 2026-10-11.
+The approved first milestone uses lexical URL features without visiting the site.
 See [the approved design](docs/design-proposal.md) and
 [the implementation plan](docs/superpowers/plans/2026-10-11-url-detector.md).
 
-## Research principles
+## Run the existing application in VS Code
 
-- Document dataset provenance, collection dates, labels, and usage permissions.
-- Prevent duplicate URLs and overlapping registered domains from leaking across
-  training and evaluation partitions.
-- Fit learned preprocessing on training data only.
-- Keep the final test partition separate from model and threshold selection.
-- Report precision, recall, F1, and a confusion matrix, including false positives.
-- Distinguish demonstration fixtures from real evaluation data.
-- Report measured results and limitations; do not invent performance claims.
+Open the repository folder containing `app.py` and `.venv`, then open a PowerShell
+terminal in that folder. If the environment and current model already exist:
 
-## Repository contents
+```powershell
+$env:PHISHING_MODEL_PATH = 'artifacts/pwd2021-v2/model.joblib'
+.venv/Scripts/python.exe -m streamlit run app.py
+```
 
-- `docs/`: project design and research documentation.
-- `src/phishing_detector/`: training, evaluation, prediction, and dataset import.
-- `app.py`: local Streamlit interface.
-- `tests/`: automated unit and integration tests.
+Open `http://localhost:8501`. Stop the server with Ctrl+C. If that port is already
+in use, append `--server.port 8502` and open `http://localhost:8502`.
 
-## Setup (Windows PowerShell)
+The default model is `artifacts/pwd2021-v2/model.joblib`; `PHISHING_MODEL_PATH`
+can select another compatible local run. The submitted site is never opened.
+Old models must be retrained because URL preprocessing has changed.
+
+## Setup on a new machine (Windows PowerShell)
 
 Python 3.12 is the tested runtime. VS Code with its Python extension is sufficient;
 Jupyter is not required. Run commands from the repository root.
@@ -58,36 +54,66 @@ Alternatively, create the environment with `python -m venv .venv` and use
 `.venv/Scripts/python.exe -m pip install` in place of `uv pip install`.
 On Linux/macOS, use `.venv/bin/python`.
 
-## Prepare PhiUSIIL
+## Prepare and train the current model
 
-Download the archive from the [UCI dataset page](https://archive.ics.uci.edu/dataset/967/phiusiil+phishing+url+dataset)
-and extract its CSV into `data/raw/phiusiil/`. Attribution, license and label mapping
-are documented in [the data contract](docs/data-contract.md).
+Download [PWD2021 index.sql](https://data.mendeley.com/public-files/datasets/n96ncsr5g4/files/dac80106-cc68-43c3-8810-96408c09fbbc/file_downloaded)
+from the [authors' Mendeley Data record](https://data.mendeley.com/datasets/n96ncsr5g4/1)
+and save it as `data/raw/pwd2021/index.sql`. The importer reads SQL as text;
+it never executes SQL or visits dataset URLs. Attribution, labels, checksum and
+reserved evaluation domains are described in [the data contract](docs/data-contract.md).
+
+For a fresh checkout without existing import outputs or a trained run:
 
 ```powershell
-.venv/Scripts/python.exe -m phishing_detector.import_phiusiil --source data/raw/phiusiil/PhiUSIIL_Phishing_URL_Dataset.csv --output data/processed/phiusiil-v1.csv
-.venv/Scripts/python.exe -m phishing_detector.cli train --csv data/processed/phiusiil-v1.csv --output artifacts/phiusiil-v1
-.venv/Scripts/python.exe -m phishing_detector.cli evaluate --csv data/processed/phiusiil-v1.csv --run artifacts/phiusiil-v1
-.venv/Scripts/python.exe -m phishing_detector.cli predict --url https://example.com --model artifacts/phiusiil-v1/model.joblib
+.venv/Scripts/python.exe -m phishing_detector.import_pwd2021 --source data/raw/pwd2021/index.sql --output data/processed/pwd2021-v2.csv
+.venv/Scripts/python.exe -m phishing_detector.cli train --csv data/processed/pwd2021-v2.csv --output artifacts/pwd2021-v2
+.venv/Scripts/python.exe -m phishing_detector.cli evaluate --csv data/processed/pwd2021-v2.csv --run artifacts/pwd2021-v2
+.venv/Scripts/python.exe -m phishing_detector.cli predict --url https://www.coursera.org/learn/cyber-threat-hunting --model artifacts/pwd2021-v2/model.joblib
 .venv/Scripts/python.exe -m streamlit run app.py
 ```
 
-Open `http://localhost:8501`. The app only loads the local model specified by
-`PHISHING_MODEL_PATH`, defaulting to `artifacts/phiusiil-v1/model.joblib`.
-It does not download or visit submitted websites.
+Import and run outputs are protected against overwriting. Existing installations
+only need the launch command above. For a new experiment, choose a new output
+name and point `PHISHING_MODEL_PATH` to its model; preserve previous results.
 
-## Experiments
+## URL handling and current results
 
-See [experiment documentation](docs/experiments.md). Validation scores select the
-model; the test set is evaluated separately. Do not tune on test results.
-Raw datasets, URL-level reports, and model binaries are deliberately not committed.
-Measured initial results and a concrete out-of-dataset false positive are recorded
-in [the first experiment report](docs/first-experiment.md).
+`https://www.google.com` and `https://www.google.com/` now produce identical
+features. Only the empty/root-path distinction is normalized: a trailing slash
+on a non-root path may identify a different resource and is preserved. Query
+parameters are retained. Invalid input is rejected.
 
-## Current limitations
+Before predicting, the application checks whether the URL category (root, path,
+or query) has at least five independent training domain groups in each class.
+Otherwise it returns **Inconclusive**. This is a basic coverage check, not a
+confidence score or a guarantee that an individual prediction is correct.
+
+The current PWD2021 test result is **F1 0.74407 and accuracy 0.81183** for Random
+Forest. See the [correction and experiment report](docs/url-correction-2026-10-19.md)
+for the confusion matrix, false positives and regression checks. These numbers
+are not directly comparable with the much higher
+[historical PhiUSIIL results](docs/first-experiment.md): the datasets and test
+populations differ, and PhiUSIIL had a strong legitimate-URL formatting bias.
+
+## Research principles and repository contents
+
+- Record data provenance, collection periods, labels, and usage permissions.
+- Keep normalized duplicates and registered-domain groups out of different splits.
+- Fit preprocessing on training data; select models on validation data only.
+- Keep the final test set separate from development decisions.
+- Report errors and limitations alongside aggregate metrics.
+- Treat manual regression examples as software checks, not independent accuracy evidence.
+
+`src/phishing_detector/` contains import, training and inference code;
+`app.py` is the Streamlit interface; `tests/` contains software tests; `docs/`
+contains the design, data contract and research reports.
+See [experiment documentation](docs/experiments.md) for reproducibility details.
+Raw datasets, URL-level reports, and model binaries remain local and ignored by Git.
+
+## Limitations
 
 Predictions are estimates, not guarantees of website safety. URL-only features
-cannot detect every phishing page. Historical dataset labels may not reflect
-current sites. Synthetic fixture scores do not establish real-world performance.
-Load only trusted, locally generated joblib models: pickle deserialization can
-execute code, and schema checks do not make an untrusted artifact safe.
+cannot detect every phishing page; historical labels may not describe a site's
+current contents. Further work needs contemporary external data and error analysis.
+Only load trusted, locally generated joblib models: pickle deserialization can
+execute code, and artifact checks do not make an untrusted file safe.

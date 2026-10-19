@@ -1,5 +1,13 @@
 # First PhiUSIIL URL-only experiment
 
+> Historical baseline, superseded for the application's default model on
+> 2026-10-19. All 134,850 legitimate source URLs have an empty path, which biases
+> this URL-only experiment. The scores below are preserved measurements of that
+> dataset and partition, not evidence of comparable reliability on browser URLs.
+> See the [version 2 correction report](url-correction-2026-10-19.md).
+> Its PWD2021 results use a different dataset and are not directly comparable.
+> Old model artifacts are incompatible with the current preprocessing version.
+
 Date: 2026-10-11. Code revision: `8ac8464`.
 Local run: `artifacts/phiusiil-v1` (not committed).
 
