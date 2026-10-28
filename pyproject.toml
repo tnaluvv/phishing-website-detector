@@ -7,7 +7,7 @@ name = "phishing-detector"
 version = "0.1.0"
 description = "Offline URL-based phishing detection research pipeline"
 requires-python = ">=3.12"
-dependencies = ["scikit-learn>=1.5,<2", "numpy>=1.26,<3", "tldextract>=5,<6", "joblib>=1.4,<2", "pandas>=2.2,<4", "streamlit>=1.40,<2", "idna>=3.10,<4"]
+dependencies = ["scikit-learn>=1.5,<2", "numpy>=1.26,<3", "tldextract>=5,<6", "joblib>=1.4,<2", "pandas>=2.2,<4", "streamlit>=1.65,<2", "idna>=3.10,<4"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8,<10"]

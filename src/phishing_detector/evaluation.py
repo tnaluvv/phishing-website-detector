@@ -29,6 +29,8 @@ def evaluate(csv_path: Path, run_dir: Path) -> Path:
     metrics = scores([r.label for r in rows], predictions)
     metrics.update({'synthetic': manifest['synthetic'], 'model_name': manifest['winner'],
                     'dataset_sha256': dataset.sha256,
+                    'model_sha256': manifest['model_sha256'],
+                    'split_sha256': manifest['split_sha256'],
                     'unsupported_records': sum(unsupported_reason(r.url, manifest['training_coverage']) is not None for r in rows),
                     'metrics_scope': 'Raw classifier predictions; deployment may abstain for unsupported URL categories.'})
     for name, errors_only in [('test-predictions.csv', False), ('errors.csv', True)]:

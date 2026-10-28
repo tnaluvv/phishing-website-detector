@@ -38,6 +38,30 @@ The default model is `artifacts/pwd2021-v2/model.joblib`; `PHISHING_MODEL_PATH`
 can select another compatible local run. The submitted site is never opened.
 Old models must be retrained because URL preprocessing has changed.
 
+## Interface
+
+The app opens on **Home**, with a short introduction, an illustrative URL breakdown
+and a **Check a URL** action. Use the top navigation (the menu on narrow screens)
+to switch between Home, **URL Checker**, and **Research**.
+
+The checker offers sample-fill buttons and keeps the last submitted result in
+the current browser session while navigating between pages. Examples do not
+submit automatically. The result includes the checked address and actual
+hostname; submitted URLs are displayed as text. Invalid input clears the prior
+verdict. No browsing history is saved and no target websites are fetched.
+
+Research reads the configured run's real validation and held-out test reports,
+including errors and limitations. It labels synthetic runs and hides unavailable
+or inconsistent scores. Test reports require matching dataset, model and split
+fingerprints; older reports lacking run fingerprints are not displayed as verified
+test evidence. New `evaluate` outputs include these fields. Do not add fingerprints
+to an old report without verifying its saved predictions against the original
+model and split. The default local PWD2021 report was verified before migration.
+
+The interface uses Streamlit 1.65 or later (the lock file pins 1.65.0). Local CSS
+and SVG assets require no external font or image service. The implementation is
+described in [the interface design](docs/superpowers/specs/2026-10-28-streamlit-interface-design.md).
+
 ## Setup on a new machine (Windows PowerShell)
 
 Python 3.12 is the tested runtime. VS Code with its Python extension is sufficient;
