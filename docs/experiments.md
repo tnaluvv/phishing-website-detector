@@ -91,3 +91,39 @@ Never cite fixture scores as phishing-detection performance.
 URL-level files can contain sensitive query strings. Keep raw data, split files,
 predictions and model artifacts local; share aggregate results and provenance.
 Models must be locally produced and trusted. The app does not offer model uploads.
+
+## Registered-domain name experiment
+
+The January pilot suggested a weakness on root URLs without digits or hyphens.
+We applied the same definition to the previously used PWD2021 validation
+partition. Root means no query and an empty or root path after normalization.
+The digit/hyphen check uses the whole normalized URL. It identified 270 missed
+phishing cases among 437 such roots, compared with 16 among 871 remaining
+phishing roots. This diagnosis motivated a single research candidate.
+
+**Feature and comparison.** Add one number to the original twelve lexical
+features. It measures how unusual the spelling of the first label of the
+registered domain is in the vocabulary of legitimate training domains. Count
+the next character conditional on the preceding two. Use two start markers,
+an end marker and add-one smoothing across 38 possible next characters (26
+lowercase ASCII letters, ten digits, a hyphen and the end marker). Average
+the negative natural log probabilities over all predicted characters,
+including the end marker. The normalized ASCII domain supplies the input.
+Subdomains and public suffixes contribute no characters. Use zero for IP
+literals. A high value measures an unusual spelling under the reference
+distribution. The Random Forest learns how to use that value.
+
+Count each eligible legitimate training domain once. When constructing a
+training feature, remove the entire contribution of that row's domain if it
+occurs in the reference vocabulary, even if other rows have a different label.
+This avoids giving a training URL an advantage from having its own name in the
+dictionary. Use the full frozen training reference for validation. Fit the same
+Random Forest on the recorded training rows in their original order, keeping
+the hyperparameters, seed, decision rule and coverage policy fixed.
+
+**Decision rule set before candidate evaluation.** Advance the feature to a
+future independent comparison only if it detects more phishing in the target
+group, raises no additional false alarms in that group or overall (by total
+count), strictly improves overall phishing F1, and preserves coverage. Report
+the original and candidate counts even if any condition fails. Keep the
+internal test and external cohorts outside this development experiment.
