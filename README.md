@@ -12,6 +12,9 @@ legitimate full-path and query URLs. PhiUSIIL remains a historical baseline.
 The thesis and project documentation are written in English. Working discussions
 and explanations are in Russian. The target submission is May 2027.
 
+The [Results and discussion chapter](docs/results-and-discussion.md) brings together
+the internal measurements, external cohorts and controlled feature experiments.
+
 ## Objective
 
 Develop and evaluate a machine learning system for detecting phishing websites.

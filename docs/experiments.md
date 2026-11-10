@@ -110,7 +110,7 @@ lowercase ASCII letters, ten digits, a hyphen and the end marker). Average
 the negative natural log probabilities over all predicted characters,
 including the end marker. The normalized ASCII domain supplies the input.
 Subdomains and public suffixes contribute no characters. Use zero for IP
-literals. A high value measures an unusual spelling under the reference
+literals and for hosts with no registrable label in the bundled suffix list. A high value measures an unusual spelling under the reference
 distribution. The Random Forest learns how to use that value.
 
 Count each eligible legitimate training domain once. When constructing a
@@ -127,3 +127,17 @@ group, raises no additional false alarms in that group or overall (by total
 count), strictly improves overall phishing F1, and preserves coverage. Report
 the original and candidate counts even if any condition fails. Keep the
 internal test and external cohorts outside this development experiment.
+
+Run the paired study from the repository root using the locked environment:
+
+```powershell
+.venv/Scripts/python.exe -m scripts.experiment_domain_name --output artifacts/research/domain-name-replay
+```
+
+Supply a new output directory. The original run is stored locally at
+`artifacts/research/domain-name-v1/`. Its aggregate `report.json` has SHA-256
+`6592b275d1424658cf6aa2150c683eeaff3181e461f52c3e1fad72064e970b01`.
+The report includes the paired transitions in every stratum, baseline and candidate
+fingerprints, group counts, reconstruction of the original validation metrics
+and the decision for each criterion. The chapter presents the observed trade-off
+and model decision. [Results and discussion](results-and-discussion.md#phishing-at-the-root-of-an-ordinary-looking-domain).
