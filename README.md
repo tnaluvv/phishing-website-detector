@@ -124,6 +124,9 @@ The Japanese pilot detected 90 of 199 confirmed phishing addresses and flagged
 See the [external pilot report](docs/external-evaluation.md) for sampling,
 source evidence, reproducibility and limitations. The [error analysis](docs/error-analysis.md)
 examines failures within URL categories and the resulting path-token experiment.
+On a second, disjoint set of 400 domains, the candidate detected 91 of 200 phishing
+URLs (baseline 85) and flagged 22 of 200 legitimate URLs (baseline 20). The
+application uses the original model.
 
 ## URL handling and current results
 

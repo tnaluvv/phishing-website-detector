@@ -162,3 +162,58 @@ domain with no feature enrichment. Directory listing is a proxy for legitimacy
 at the time of publication. Source records are available from
 [JPCERT/CC](https://github.com/JPCERTCC/phishurl-list/tree/e19b194b2d23f6c6ab532cf880c99b306992473e/2026)
 and the [NCES IPEDS data center](https://nces.ed.gov/ipeds/datacenter/DataFiles.aspx?gotoReportId=7&rtid=1&year=2024).
+
+## Independent follow-up results
+
+Both frozen models issued a verdict for all 400 URLs. The comparison used the
+input and protocol committed at `e8f20e0`. Confirmed phishing and labelled
+legitimate URLs each have a denominator of 200 for overall class rates.
+
+| External outcome | Original Random Forest | With path token |
+| --- | ---: | ---: |
+| Confirmed phishing detected | 85 / 200 (42.5%) | 91 / 200 (45.5%) |
+| Confirmed phishing missed | 115 / 200 | 109 / 200 |
+| False alarms on legitimate controls | 20 / 200 (10.0%) | 22 / 200 (11.0%) |
+| F1 on this balanced sample | 0.5574 | 0.5815 |
+
+Ten previous misses became detections and four previous detections became
+misses. Five previous false alarms were cleared and seven new ones were
+introduced. The table below shows where the changes occurred.
+
+| Stratum | Phishing detected, original → candidate | Legitimate false alarms, original → candidate |
+| --- | ---: | ---: |
+| Root | 3 → 3 of 14 | 0 → 0 of 15 |
+| Path without query | 80 → 87 of 177 | 3 → 7 of 104 |
+| Query | 2 → 1 of 9 | 17 → 15 of 81 |
+| Matching path token, across all structures | 2 → 10 of 21 | 2 → 6 of 21 |
+| No matching path token, across all structures | 83 → 81 of 179 | 18 → 16 of 179 |
+
+Root, path and query form one partition. The two token rows form a separate
+partition of the same 400 records. Only nine confirmed phishing URLs had a
+query. Both the low counts and the deliberate enrichment of the legitimate
+controls constrain any comparison across strata.
+
+**Decision.** The research candidate recovered six additional phishing cases
+overall. Four additional legitimate token-bearing URLs received a false alarm
+in a group of 21. This repeats the direction of the validation trade-off on a
+new source of legitimate URLs. The production checker continues to use the
+original forest. Further model development should target the remaining misses
+and measure its effect on real legitimate sign-in and account URLs. Any changes
+informed by this follow-up will need a new cohort for independent evaluation.
+
+### Replay the external comparison
+
+The collector produces a CSV and a provenance file with the source snapshots,
+counts, selection quotas and SHA-256 values. Exact replay requires the original
+PWD2021 run, January input and frozen research candidate with its validation
+report under `artifacts/research/path-token-v1/`. Row-level data and model
+binaries are stored locally. On this installation the recorded comparison is in
+`artifacts/research/followup-july-2026/`. Choose a new output directory for replay.
+
+```powershell
+.venv/Scripts/python.exe scripts/collect_followup_cohort.py
+.venv/Scripts/python.exe scripts/compare_external_candidate.py --csv data/processed/external-followup-2026.csv --sha256 f530de8c697ef6ddae406d4e7525e988389aeada2517f2367dff0fc81e6a295f --output artifacts/research/followup-replay
+```
+
+The paired report has SHA-256
+`e65a0c245fbd9bacbd66bfb09383b8347ec65660beef14ea7917963423b1cafc`.
