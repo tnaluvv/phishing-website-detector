@@ -61,8 +61,8 @@ path, after one percent-decoding pass and lowercasing, contains one of
 `login`, `logon`, `signin`, `sign-in`, `auth`, `authenticate`, `account`,
 `verify` or `verification`. A token has no adjacent ASCII letter or number on
 either side. The hostname and query string are outside this feature. A word
-such as `login` is also common in legitimate use. The model learns its weight
-alongside the other features. All 28 missed roots are outside its scope as a
+such as `login` is also common in legitimate use. Each tree can use the token indicator together
+with other features when choosing its splits. All 28 missed roots are outside its scope as a
 direct signal.
 
 Before examining candidate validation predictions we fixed the comparison:
@@ -77,7 +77,7 @@ January pilot informed the choice of feature.
 
 The source composition, reference dates, domain sampling bias and the absence
 of legitimate query URLs limit the conclusions. See the
-[external evaluation report](external-evaluation.md) for the original records
+[external evaluation report](external-evaluation.md) for the aggregate counts
 and sampling method.
 
 ## Paired validation results
@@ -98,7 +98,7 @@ previous detections. It cleared 150 previous false alarms and introduced 99
 new ones. The resulting net changes were 100 additional phishing detections and
 51 fewer false alarms. All four advance criteria were met.
 
-**Effect on legitimate account URLs.** For path-only URLs containing the
+**Legitimate no-query paths containing a token.** For path-only URLs containing the
 token, the candidate improved phishing detection from 476/688 to 605/688.
 False alarms on legitimate URLs in the same group increased from 47/487
 (9.65%) to 85/487 (17.45%). In the remaining no-query paths, the candidate
@@ -128,7 +128,7 @@ The candidate used for follow-up has SHA-256
 ## Follow-up comparison protocol
 
 The candidate passed the development criteria. Its increased false alarm rate
-on legitimate account paths motivates a second, paired external comparison.
+on legitimate token-bearing paths motivates a second, paired external comparison.
 Before scoring, freeze both models, both decision rules, the input CSV and the
 sampling rule. Include a later month of JPCERT/CC confirmations and addresses
 from independently maintained official directories. Retain published full
@@ -141,3 +141,24 @@ same eligible URLs with both forests and report detections, misses, false
 alarms and abstentions for each class. Count which individual outcomes switch
 in either direction. Report query and token-positive controls separately.
 The enriched class and URL mix determines the meaning of the aggregate scores.
+
+**Locked follow-up input.** The collected CSV has SHA-256
+`f530de8c697ef6ddae406d4e7525e988389aeada2517f2367dff0fc81e6a295f`.
+It contains 200 JPCERT/CC July 2026 phishing references and 200 legitimate
+controls listed for active US institutions in the NCES IPEDS 2024 directory.
+Each row belongs to a distinct registered domain. Legitimate controls were
+deliberately enriched for token-bearing paths and query strings. Of 200
+legitimate controls, 21 have a matching token and 81 have a query, including
+six with both. The phishing references have 21 token-bearing paths and nine
+queries. The July confirmations and the 2024 institutional listings represent
+different observation periods, regions and sectors.
+
+The collector filters to original absolute HTTP(S) addresses on .edu
+registered domains for the legitimate class. In each sampling stratum it
+ranks eligible domains by SHA-256, then ranks eligible URLs within each
+domain. It selected 21 legitimate token-bearing controls, 75 additional query
+controls and 104 other legitimate URLs. The phishing sample was drawn by
+domain with no feature enrichment. Directory listing is a proxy for legitimacy
+at the time of publication. Source records are available from
+[JPCERT/CC](https://github.com/JPCERTCC/phishurl-list/tree/e19b194b2d23f6c6ab532cf880c99b306992473e/2026)
+and the [NCES IPEDS data center](https://nces.ed.gov/ipeds/datacenter/DataFiles.aspx?gotoReportId=7&rtid=1&year=2024).

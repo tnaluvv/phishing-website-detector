@@ -16,6 +16,7 @@ from phishing_detector.urls import domain_group, normalize_url
 RUN = Path('artifacts/pwd2021-v2')
 PILOT = 'japan-2026-pilot'
 INPUT = Path('data/processed/external-pilot-2026.csv')
+PREDICTION_SHA256 = 'ccd014a53d0ab54fdfc2080193c6f79782dec8a2845e8b517458de709f3f2bab'
 
 
 def csv_rows(path):
@@ -31,6 +32,8 @@ def verified_predictions():
         raise ValueError('External input differs from the published run')
     inputs = csv_rows(INPUT)
     path = RUN / 'external' / PILOT / 'predictions.csv'
+    if file_hash(path) != PREDICTION_SHA256:
+        raise ValueError('Prediction rows differ from the frozen pilot')
     rows = csv_rows(path)
     if len(rows) != report['overall']['n_records'] or len(inputs) != report['input_rows']:
         raise ValueError('External population differs from the published run')
@@ -59,7 +62,7 @@ def verified_predictions():
                  (1, 0): 'false_negatives', (1, 1): 'true_positives'}
     if any(counts[key] != report['overall'][field] for key, field in confusion.items()):
         raise ValueError('Class outcomes differ from the external report')
-    return rows, file_hash(path)
+    return rows, PREDICTION_SHA256
 
 
 def describe(rows):
