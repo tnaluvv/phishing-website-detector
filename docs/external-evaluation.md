@@ -89,6 +89,10 @@ periods and regional focus limit generalization. For links with query parameters
 the pilot measures detection on eleven phishing cases. Estimating false alarms
 for this structure requires a further sample of legitimate query URLs.
 
+The [error analysis](error-analysis.md) compares missed phishing and false alarms
+with correct decisions inside each URL category and documents the follow-up
+validation experiment.
+
 ### Reproduce the pilot
 
 From the repository root, with the installed environment and PWD2021 run:

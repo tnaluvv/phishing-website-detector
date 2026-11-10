@@ -1,0 +1,143 @@
+# Error analysis of the Japanese external pilot
+
+## Where did the detector fail?
+
+The frozen PWD2021 Random Forest gave a verdict on 309 previously unseen
+registered domains. It missed 109 of 199 confirmed phishing URLs (54.77%) and
+flagged 11 of 110 legitimate banking URLs (10.00%). The unit of analysis is one
+URL per domain in this pilot. A miss is a phishing URL classified as legitimate.
+A false alarm is a legitimate URL classified as phishing.
+
+| URL structure | Missed / confirmed phishing | Miss rate | Flagged / legitimate | False alarm rate |
+| --- | ---: | ---: | ---: | ---: |
+| Root | 28 / 46 | 60.9% | 6 / 44 | 13.6% |
+| Path without query | 73 / 142 | 51.4% | 5 / 66 | 7.6% |
+| With query | 8 / 11 | 72.7% | 0 / 0 | Unavailable |
+
+Paths without a query account for 73 of the 109 misses (67.0%) and 142 of
+the 199 phishing observations (71.4%). They provide the largest group of
+missed cases to study. The highest observed miss rate occurs among the eleven
+URLs with a query. There are no legitimate query controls in the pilot.
+
+## Comparing errors with correct decisions
+
+Each fraction below uses the number of reference URLs **within its own group**
+as the denominator. These groups were examined after seeing the pilot results.
+They describe associations and motivate follow-up experiments.
+
+| Structure | Missed / phishing | Flagged / legitimate |
+| --- | ---: | ---: |
+| Root, no digit or hyphen anywhere in the URL | 27 / 28 | 4 / 37 |
+| Root, at least one digit or hyphen | 1 / 18 | 2 / 7 |
+| Path without query, with an account or authentication token | 13 / 16 | No examples |
+| Path without query, without this token | 60 / 126 | 5 / 66 |
+
+**Root pages.** Among the 28 phishing roots without digits or hyphens, the
+detector caught one. It caught 17 of the 18 roots containing either character.
+Yet 37 of the 44 legitimate roots also had neither character. A rule that
+flags every such root would flag all 37 of those legitimate addresses. The
+production model uses twelve lexical features, including counts of digits
+and hyphens. Other features vary with these properties, so this comparison
+cannot identify which individual feature caused a decision.
+
+**Paths.** In the 142 phishing paths without a query, 16 contained a standalone
+account or authentication token. The model missed 13 of these (81.3%) and 60 of
+the remaining 126 (47.6%). There were no matching tokens in the 66 legitimate
+paths. These legitimate examples are mostly institutional disclosure pages.
+To measure false alarms on the proposed feature, a later cohort needs genuine
+sign-in, authentication and account-management pages.
+
+**False alarms.** Six legitimate roots and five legitimate paths were flagged.
+All eleven had exactly three dots in the hostname. The same property occurred
+in 91 of the 99 correctly classified legitimate URLs. Hostname dot count alone
+therefore offers little separation within these banking addresses.
+
+## One candidate change
+
+The deployed extractor records the number of characters in the path and counts
+of URL punctuation and digits. It discards the words in the path. We selected a
+single additional binary feature for a paired experiment. It is true if the
+path, after one percent-decoding pass and lowercasing, contains one of
+`login`, `logon`, `signin`, `sign-in`, `auth`, `authenticate`, `account`,
+`verify` or `verification`. A token has no adjacent ASCII letter or number on
+either side. The hostname and query string are outside this feature. A word
+such as `login` is also common in legitimate use. The model learns its weight
+alongside the other features. All 28 missed roots are outside its scope as a
+direct signal.
+
+Before examining candidate validation predictions we fixed the comparison:
+fit the same forest with the same seed on the original 47,026 training records
+and evaluate both models on the same 15,241 validation URLs. Keep the decision
+and coverage rules fixed. Advance the candidate to a fresh external comparison
+only if it detects more confirmed phishing paths without queries, improves
+overall validation F1, does not increase the total number of legitimate
+URLs flagged, and keeps the same coverage. This is a development decision.
+PWD2021 validation was already used when selecting the original model. The
+January pilot informed the choice of feature.
+
+The source composition, reference dates, domain sampling bias and the absence
+of legitimate query URLs limit the conclusions. See the
+[external evaluation report](external-evaluation.md) for the original records
+and sampling method.
+
+## Paired validation results
+
+The original model reproduced its recorded validation confusion matrix. Both
+forests issued 15,241 verdicts. There were 5,624 phishing and 9,617 legitimate
+references. Each before/after comparison uses the same URLs.
+
+| Measure | Original Random Forest | With path token |
+| --- | ---: | ---: |
+| Phishing detected | 4,227 / 5,624 (75.16%) | 4,327 / 5,624 (76.94%) |
+| Legitimate URLs flagged | 1,080 / 9,617 (11.23%) | 1,029 / 9,617 (10.70%) |
+| F1 (phishing class) | 0.7734 | 0.7882 |
+| Phishing paths without a query detected | 2,020 / 3,054 (66.14%) | 2,112 / 3,054 (69.16%) |
+
+The candidate recovered 179 phishing cases previously missed and lost 79
+previous detections. It cleared 150 previous false alarms and introduced 99
+new ones. The resulting net changes were 100 additional phishing detections and
+51 fewer false alarms. All four advance criteria were met.
+
+**Effect on legitimate account URLs.** For path-only URLs containing the
+token, the candidate improved phishing detection from 476/688 to 605/688.
+False alarms on legitimate URLs in the same group increased from 47/487
+(9.65%) to 85/487 (17.45%). In the remaining no-query paths, the candidate
+detected 37 fewer phishing cases and raised 77 fewer false alarms. Changes can
+occur on URLs where the token is absent because the forest was refitted with
+the expanded feature set. This trade-off warrants a separate count of false
+alarms on genuine account pages in the next comparison.
+
+### Reproduction
+
+Run with the project environment from the repository root:
+
+```powershell
+.venv/Scripts/python.exe scripts/analyze_pilot_errors.py
+.venv/Scripts/python.exe scripts/experiment_path_token.py --output artifacts/research/path-token-reproduction
+```
+
+The first command reproduces the saved pilot decisions and checks them against
+the labelled source rows. Its output contains aggregate counts only. The
+second fits one research candidate in a new directory and records paired
+transitions and source fingerprints in `validation-report.json`. The recorded
+pilot prediction file has SHA-256
+`ccd014a53d0ab54fdfc2080193c6f79782dec8a2845e8b517458de709f3f2bab`.
+The candidate used for follow-up has SHA-256
+`f86bab37553155db1207df03549d317b59f1d1c73405d7b00dd3600a3ded2f4c`.
+
+## Follow-up comparison protocol
+
+The candidate passed the development criteria. Its increased false alarm rate
+on legitimate account paths motivates a second, paired external comparison.
+Before scoring, freeze both models, both decision rules, the input CSV and the
+sampling rule. Include a later month of JPCERT/CC confirmations and addresses
+from independently maintained official directories. Retain published full
+addresses and genuine query URLs. Record the sampling quotas, evidence dates
+and any enrichment for account-related URLs.
+
+Require zero domain overlap with the PWD2021 partitions, the five reserved
+development domains and all 310 original January pilot candidates. Score the
+same eligible URLs with both forests and report detections, misses, false
+alarms and abstentions for each class. Count which individual outcomes switch
+in either direction. Report query and token-positive controls separately.
+The enriched class and URL mix determines the meaning of the aggregate scores.

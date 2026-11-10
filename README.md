@@ -122,7 +122,8 @@ Streamlit to inspect the class counts, abstentions and results by URL shape.
 The Japanese pilot detected 90 of 199 confirmed phishing addresses and flagged
 11 of 110 legitimate banking URLs, with a verdict on all 309 addresses.
 See the [external pilot report](docs/external-evaluation.md) for sampling,
-source evidence, reproducibility and limitations.
+source evidence, reproducibility and limitations. The [error analysis](docs/error-analysis.md)
+examines failures within URL categories and the resulting path-token experiment.
 
 ## URL handling and current results
 
