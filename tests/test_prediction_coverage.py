@@ -25,3 +25,17 @@ def test_root_slash_has_identical_prediction(training_csv, tmp_path):
     a = predict('https://www.coursera.org', path.parent / 'model.joblib')
     b = predict('https://www.coursera.org/', path.parent / 'model.joblib')
     assert a == b
+
+def test_batch_keeps_unsupported_urls_in_their_original_positions():
+    from sklearn.tree import DecisionTreeClassifier
+    from phishing_detector.evaluation import predict_labels
+    from phishing_detector.features import extract_features
+
+    samples = ['https://example.test', 'https://example.test/login']
+    features = [list(extract_features(url).values()) for url in samples]
+    estimator = DecisionTreeClassifier(random_state=0).fit(features, [0, 1])
+    manifest = {'training_coverage': {'root': {'0': 5, '1': 5}, 'path': {'0': 5, '1': 5}}}
+    query = 'https://example.test/search?q=example'
+
+    assert predict_labels([query, samples[1], query, samples[0]], manifest, {'estimator': estimator}) == [None, 1, None, 0]
+    assert predict_labels([query], manifest, {'estimator': estimator}) == [None]

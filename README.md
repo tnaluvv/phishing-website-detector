@@ -100,6 +100,30 @@ Import and run outputs are protected against overwriting. Existing installations
 only need the launch command above. For a new experiment, choose a new output
 name and point `PHISHING_MODEL_PATH` to its model; preserve previous results.
 
+## Evaluate a frozen model on external URLs
+
+An external CSV has four columns: `url,label,source,observed_at`. Use 0 for a
+legitimate URL, 1 for phishing, and a YYYY-MM-DD evidence date. Each label
+should have a documented basis independent of the classifier. Use explicit
+HTTP(S) addresses and keep private or dangerous URL-level files under
+`data/processed/`.
+
+From the repository root, collect the pilot CSV from the pinned source publications
+and evaluate it against the existing PWD2021 model.
+
+```powershell
+.venv/Scripts/python.exe scripts/collect_external_pilot.py
+.venv/Scripts/python.exe -m phishing_detector.cli evaluate-external --csv data/processed/external-pilot-2026.csv --run artifacts/pwd2021-v2 --name japan-2026-pilot
+```
+
+The command writes the report and per-URL decisions under
+`artifacts/pwd2021-v2/external/japan-2026-pilot/`. Open **Research** in
+Streamlit to inspect the class counts, abstentions and results by URL shape.
+The Japanese pilot detected 90 of 199 confirmed phishing addresses and flagged
+11 of 110 legitimate banking URLs, with a verdict on all 309 addresses.
+See the [external pilot report](docs/external-evaluation.md) for sampling,
+source evidence, reproducibility and limitations.
+
 ## URL handling and current results
 
 `https://www.google.com` and `https://www.google.com/` now produce identical

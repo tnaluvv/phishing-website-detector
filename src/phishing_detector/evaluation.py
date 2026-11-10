@@ -42,18 +42,34 @@ def evaluate(csv_path: Path, run_dir: Path) -> Path:
     return report
 
 
+def predict_labels(urls: list[str], manifest: dict, payload: dict) -> list[int | None]:
+    """Apply the deployed classifier and its coverage rule to normalized URLs."""
+    labels: list[int | None] = [None] * len(urls)
+    supported = []
+    features = []
+    for index, url in enumerate(urls):
+        if unsupported_reason(url, manifest['training_coverage']) is None:
+            supported.append(index)
+            features.append(list(extract_features(url).values()))
+    if features:
+        predictions = payload['estimator'].predict(features)
+        for index, prediction in zip(supported, predictions, strict=True):
+            labels[index] = int(prediction)
+    return labels
+
+
 def predict(url: str, model_path: Path) -> dict:
     url = normalize_url(url)
     model_path = Path(model_path)
     if model_path.name != 'model.joblib':
         raise ValueError('Use model.joblib from a locally generated run directory')
     manifest, payload = verified_run(model_path.parent)
-    reason = unsupported_reason(url, manifest['training_coverage'])
-    if reason:
+    label = predict_labels([url], manifest, payload)[0]
+    if label is None:
+        reason = unsupported_reason(url, manifest['training_coverage'])
         return {'url': url, 'predicted_label': None, 'prediction': 'inconclusive',
                 'model_name': manifest['winner'], 'synthetic': manifest['synthetic'],
                 'reason': reason, 'limitation': 'Insufficient comparable training data; no safety or phishing verdict is made.'}
-    label = int(payload['estimator'].predict([list(extract_features(url).values())])[0])
     return {'url': url, 'predicted_label': label, 'prediction': 'phishing' if label else 'legitimate',
             'model_name': manifest['winner'], 'synthetic': manifest['synthetic'],
             'limitation': 'Model estimate only; this is not a guarantee of website safety.'}

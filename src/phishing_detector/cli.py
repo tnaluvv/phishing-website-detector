@@ -5,6 +5,7 @@ import sys
 from pathlib import Path
 from .training import train
 from .evaluation import evaluate, predict
+from .external_evaluation import evaluate_external
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -18,6 +19,11 @@ def main(argv: list[str] | None = None) -> int:
     evaluation = commands.add_parser('evaluate')
     evaluation.add_argument('--csv', type=Path, required=True)
     evaluation.add_argument('--run', type=Path, required=True)
+    external = commands.add_parser('evaluate-external', help='Evaluate a frozen model on unseen-domain URLs')
+    external.add_argument('--csv', type=Path, required=True,
+                          help='UTF-8 table with url,label,source,observed_at (YYYY-MM-DD). Invalid rows abort the run.')
+    external.add_argument('--run', type=Path, required=True)
+    external.add_argument('--name', required=True, help='Unique report name under RUN/external')
     prediction = commands.add_parser('predict')
     prediction.add_argument('--url', required=True)
     prediction.add_argument('--model', type=Path, required=True)
@@ -27,6 +33,8 @@ def main(argv: list[str] | None = None) -> int:
             result = {'manifest': str(train(args.csv, args.output, args.seed, args.synthetic))}
         elif args.command == 'evaluate':
             result = {'report': str(evaluate(args.csv, args.run))}
+        elif args.command == 'evaluate-external':
+            result = {'report': str(evaluate_external(args.csv, args.run, args.name))}
         else:
             result = predict(args.url, args.model)
         print(json.dumps(result, indent=2))
