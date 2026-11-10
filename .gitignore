@@ -32,3 +32,8 @@ artifacts/
 Thumbs.db
 .superpowers/
 .uv-cache/
+
+# Standalone frontend dependencies and browser test output
+node_modules/
+playwright-report/
+test-results/

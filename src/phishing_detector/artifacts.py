@@ -59,3 +59,15 @@ def verified_run(run_dir: Path) -> tuple[dict, dict]:
     if payload.get('training_coverage') != manifest.get('training_coverage') or not isinstance(manifest.get('training_coverage'), dict):
         raise ValueError('Training coverage is missing or does not match the model')
     return manifest, payload
+
+
+def load_prediction_run(model_path: Path) -> tuple[dict, dict]:
+    model_path = Path(model_path)
+    if model_path.name != 'model.joblib':
+        raise ValueError('Use model.joblib from a locally generated run directory')
+    manifest, payload = verified_run(model_path.parent)
+    if not isinstance(manifest.get('winner'), str) or not isinstance(manifest.get('synthetic'), bool):
+        raise ValueError('Model metadata is incomplete')
+    if manifest['winner'] != payload.get('model_name') or manifest['synthetic'] != payload.get('synthetic'):
+        raise ValueError('Model metadata does not match the run manifest')
+    return manifest, payload

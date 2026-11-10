@@ -46,7 +46,7 @@ def _metrics(value: dict, expected_count: int) -> dict:
     return value
 
 
-def load_research_report(model_path: Path) -> dict:
+def load_research_report(model_path: Path, *, manifest: dict | None = None) -> dict:
     """Return comparable validation/test evidence from the configured run.
 
     A missing or unusable manifest makes the research view unavailable. An absent
@@ -55,7 +55,8 @@ def load_research_report(model_path: Path) -> dict:
     """
     run = Path(model_path).parent
     try:
-        manifest = _read_json(run / 'manifest.json')
+        if manifest is None:
+            manifest = _read_json(run / 'manifest.json')
         splits = manifest.get('split_counts')
         validation = manifest.get('validation_metrics')
         fingerprint = manifest.get('dataset_sha256')

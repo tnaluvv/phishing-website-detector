@@ -6,7 +6,8 @@
 
 Working local research prototype: URL validation, domain-isolated data splits,
 comparison of Logistic Regression, Random Forest and Gradient Boosting, held-out
-evaluation, and a Streamlit interface. The current model uses PWD2021, with
+evaluation, a standalone React interface backed by a local Python API, and the
+original Streamlit interface. The current model uses PWD2021, with
 legitimate full-path and query URLs. PhiUSIIL remains a historical baseline.
 
 The thesis and project documentation are written in English. Working discussions
@@ -24,7 +25,53 @@ The approved first milestone uses lexical URL features without visiting the site
 See [the approved design](docs/design-proposal.md) and
 [the implementation plan](docs/superpowers/plans/2026-10-11-url-detector.md).
 
-## Run the existing application in VS Code
+## Run the standalone interface in VS Code
+
+Open the repository folder with `frontend`, `src` and `.venv`. Use two
+PowerShell terminals. Start in the repository root in each one.
+
+**Terminal 1 — Python API:**
+
+```powershell
+.venv/Scripts/python.exe -m uvicorn phishing_detector.api:app --host 127.0.0.1 --port 8000
+```
+
+**Terminal 2 — frontend** (Node.js 24 LTS; run `npm.cmd ci` on first setup or
+after the lock file changes):
+
+```powershell
+cd frontend
+npm.cmd ci
+npm.cmd run dev
+```
+
+Open [the standalone app](http://127.0.0.1:5173). Choose **Check a URL**, paste
+the complete address and select **Analyze URL**. Choosing an example fills in
+the field; it does not submit it. No website is visited. The browser sends
+the address to the local API in a POST body, and discards the result on reload.
+Stop each terminal with Ctrl+C.
+
+For a fresh checkout, follow **Setup on a new machine** and **Prepare and train
+the current model** below. For an existing Python environment, install the
+updated `requirements-lock.txt` before starting the API. The existing model
+and reports work with both interfaces; there is no need to retrain just to
+switch interfaces. The [health endpoint](http://127.0.0.1:8000/api/v1/health)
+reports whether the configured model is ready. If it is missing, configure
+`PHISHING_MODEL_PATH` or prepare the run, then restart the API.
+
+The browser code lives in `frontend/src`. Edit the brand in
+`components/Navigation.tsx`, the screens in `pages/`, and the theme in
+`styles/` (paths relative to `frontend/src`). Model behavior belongs in
+`src/phishing_detector`; the standalone client calls relative `/api/v1` routes.
+See [the migration plan](docs/frontend-api-plan.md) for the contract.
+
+Inside `frontend`, use `npm.cmd run build` to type-check and build the client.
+To run the browser interaction tests, install the test browser once with
+`npx.cmd playwright install chromium`, then use `npm.cmd run test:e2e`.
+These tests run against controlled API responses; Python tests exercise real
+trained fixtures.
+
+## Run Streamlit in VS Code
 
 Open the repository folder containing `app.py` and `.venv`, then open a PowerShell
 terminal in that folder. If the environment and current model already exist:

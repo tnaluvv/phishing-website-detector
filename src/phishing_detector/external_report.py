@@ -89,7 +89,7 @@ def _validate_report(report, manifest, name):
         raise ValueError('Source counts do not match the class totals')
 
 
-def load_external_reports(model_path: Path) -> tuple[dict, int]:
+def load_external_reports(model_path: Path, *, manifest: dict | None = None) -> tuple[dict, int]:
     """Return valid published cohorts by name and the number of unusable reports."""
     run = Path(model_path).parent
     published = sorted(path for path in (run / 'external').glob('*/report.json')
@@ -98,7 +98,8 @@ def load_external_reports(model_path: Path) -> tuple[dict, int]:
         return {}, 0
     errors = (OSError, UnicodeError, ValueError, TypeError, KeyError, OverflowError)
     try:
-        manifest = _read_json(run / 'manifest.json')
+        if manifest is None:
+            manifest = _read_json(run / 'manifest.json')
     except errors:
         return {}, len(published)
 

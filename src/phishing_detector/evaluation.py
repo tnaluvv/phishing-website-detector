@@ -1,7 +1,7 @@
 """Evaluate the recorded test partition, never an arbitrary replacement dataset."""
 import csv
 from pathlib import Path
-from .artifacts import verified_run, write_json
+from .artifacts import load_prediction_run, verified_run, write_json
 from .data import load_dataset
 from .features import extract_features
 from .metrics import matrix, scores
@@ -60,10 +60,11 @@ def predict_labels(urls: list[str], manifest: dict, payload: dict) -> list[int |
 
 def predict(url: str, model_path: Path) -> dict:
     url = normalize_url(url)
-    model_path = Path(model_path)
-    if model_path.name != 'model.joblib':
-        raise ValueError('Use model.joblib from a locally generated run directory')
-    manifest, payload = verified_run(model_path.parent)
+    return predict_normalized(url, *load_prediction_run(model_path))
+
+
+def predict_normalized(url: str, manifest: dict, payload: dict) -> dict:
+    """Build the shared verdict for a normalized URL and a verified run."""
     label = predict_labels([url], manifest, payload)[0]
     if label is None:
         reason = unsupported_reason(url, manifest['training_coverage'])
