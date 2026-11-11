@@ -15,8 +15,8 @@ export function Link({ href, children, ...props }: LinkProps) {
 
 export function Brand() {
   return <Link href="/" className="brand" aria-label="Phishing Detector home">
-    <span className="brand-mark" aria-hidden="true"><span className="scan-mark" /></span>
-    Phishing Detector
+    <span className="brand-mark" aria-hidden="true" />
+    <span className="brand-name">Phishing Detector</span>
   </Link>
 }
 
@@ -24,7 +24,7 @@ export function Header({ path }: { path: string }) {
   return <header className="masthead"><div className="container masthead-inner">
     <Brand />
     <nav aria-label="Main navigation">
-      {([['/', 'Home'], ['/checker', 'URL Checker'], ['/research', 'Research']] as const).map(([url, label]) =>
+      {([['/', 'Home'], ['/research', 'Research'], ['/checker', 'URL Checker']] as const).map(([url, label]) =>
         <Link key={url} href={url} aria-current={path === url ? 'page' : undefined}>{label}</Link>)}
     </nav>
   </div></header>

@@ -57,7 +57,7 @@ export function App() {
   return <Navigate.Provider value={navigate}>
     <a className="skip" href="#main">Skip to content</a>
     <Header path={path} />
-    <main id="main" className="container" ref={main} tabIndex={-1}>
+    <main id="main" className={path === '/' ? 'home-container' : 'container'} ref={main} tabIndex={-1}>
       {path === '/' ? <Home evidence={evidence} />
         : path === '/checker' ? <Checker checker={checker} />
         : path === '/research' ? <Research evidence={evidence} retry={retryResearch} />
