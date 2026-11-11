@@ -93,6 +93,7 @@ def test_checker_reports_insufficient_coverage_without_phishing_claim(training_c
     assert not app.exception
     assert app.session_state['scan_result']['prediction'] == 'inconclusive'
     assert app.session_state['scan_result']['predicted_label'] is None
+    assert any(app.session_state['scan_result']['reason'] in item.proto.body for item in app.get('html'))
 
 
 def test_research_is_useful_without_reports(monkeypatch, tmp_path):

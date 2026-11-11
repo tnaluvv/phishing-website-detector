@@ -76,6 +76,6 @@ with aside:
         <h2>Read the result<br>with context.</h2>
         <div class="guidance-item"><span class="guide-marker mint">✓</span><div><h3>Likely legitimate</h3><p>Patterns resemble legitimate URLs. This is not a guarantee of safety.</p></div></div>
         <div class="guidance-item"><span class="guide-marker coral">!</span><div><h3>Potential phishing</h3><p>Patterns resemble phishing URLs. Verify the source before proceeding.</p></div></div>
-        <div class="guidance-item"><span class="guide-marker amber">?</span><div><h3>Inconclusive</h3><p>The training data does not sufficiently cover this type of URL.</p></div></div>
+        <div class="guidance-item"><span class="guide-marker amber">?</span><div><h3>Inconclusive</h3><p>The checker could not assess the address. The result explains why.</p></div></div>
         <div class="guidance-foot">The model reads the address, not the page content. It can make mistakes.</div></aside>''')
     st.page_link('views/research.py', label='See the research & limitations', icon=':material/arrow_forward:')

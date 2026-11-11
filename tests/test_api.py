@@ -55,6 +55,19 @@ def test_api_preserves_an_inconclusive_result(training_csv, tmp_path):
     assert result.json()['reason'] == expected['reason']
 
 
+def test_checker_does_not_classify_its_own_loopback_url(training_csv, tmp_path):
+    run = tmp_path / 'run'
+    train(training_csv, run, synthetic=True)
+    url = 'http://127.0.0.1:5173/checker'
+    with TestClient(create_app(run / 'model.joblib')) as client:
+        response = client.post('/api/v1/check', json={'url': url})
+    assert response.status_code == 200
+    body = response.json()
+    assert body['verdict'] == 'inconclusive'
+    assert body['hostname'] == '127.0.0.1' and body['normalized_url'] == url
+    assert 'local' in body['reason'].lower()
+
+
 @pytest.mark.parametrize('body', [
     {}, {'url': 123}, {'url': 'file:///tmp/invalid'}, {'url': ''},
     {'url': 'https://example.test', 'model_path': 'untrusted.joblib'},

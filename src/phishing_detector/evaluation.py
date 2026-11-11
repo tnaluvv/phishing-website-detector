@@ -70,7 +70,7 @@ def predict_normalized(url: str, manifest: dict, payload: dict) -> dict:
         reason = unsupported_reason(url, manifest['training_coverage'])
         return {'url': url, 'predicted_label': None, 'prediction': 'inconclusive',
                 'model_name': manifest['winner'], 'synthetic': manifest['synthetic'],
-                'reason': reason, 'limitation': 'Insufficient comparable training data; no safety or phishing verdict is made.'}
+                'reason': reason, 'limitation': 'No phishing or safety verdict was issued for this address.'}
     return {'url': url, 'predicted_label': label, 'prediction': 'phishing' if label else 'legitimate',
             'model_name': manifest['winner'], 'synthetic': manifest['synthetic'],
             'limitation': 'Model estimate only; this is not a guarantee of website safety.'}

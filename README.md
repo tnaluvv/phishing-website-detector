@@ -100,6 +100,12 @@ submit automatically. The result includes the checked address and actual
 hostname; submitted URLs are displayed as text. Invalid input clears the prior
 verdict. No browsing history is saved and no target websites are fetched.
 
+Both interfaces return **Inconclusive** for loopback addresses such as
+`127.0.0.1`, `localhost` and `[::1]`. Links with a `/chat/{UUID}` path also
+require training examples from at least five independent domains in each
+class for that format. The PWD2021 training split has none. The result card
+explains which condition applies.
+
 Research reads the configured run's real validation and held-out test reports,
 including errors and limitations. It labels synthetic runs and hides unavailable
 or inconsistent scores. Test reports require matching dataset, model and split

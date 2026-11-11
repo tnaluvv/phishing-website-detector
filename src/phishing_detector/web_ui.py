@@ -23,14 +23,15 @@ def result_card(result: dict) -> None:
     title, icon, explanation = {
         'legitimate': ('Likely legitimate', '✓', 'The URL patterns resemble legitimate examples in the training data.'),
         'phishing': ('Potential phishing', '!', 'The URL patterns resemble phishing examples in the training data. Treat this link with caution.'),
-        'inconclusive': ('Inconclusive', '?', 'There are not enough comparable training examples for this type of URL.'),
+        'inconclusive': ('Inconclusive', '?', result.get('reason') or 'The checker could not assess this address.'),
     }[state]
+    label = 'CHECK RESULT' if state == 'inconclusive' else 'MODEL ESTIMATE'
     safe_url = escape(result['url'])
     hostname = escape(urlsplit(result['url']).hostname or '')
     st.html(f'''<section class="result-card result-{state}" role="status" aria-live="polite">
         <div class="result-top"><span class="result-symbol" aria-hidden="true">{icon}</span>
-        <span class="eyebrow">MODEL ESTIMATE</span></div>
-        <h2>{title}</h2><p>{explanation}</p>
+        <span class="eyebrow">{label}</span></div>
+        <h2>{title}</h2><p>{escape(explanation)}</p>
         <div class="checked-address"><span class="detail-label">CHECKED URL</span><code>{safe_url}</code></div>
         <div class="domain-line"><span class="detail-label">ACTUAL HOSTNAME</span><code>{hostname}</code></div>
         <p class="result-limitation">{escape(result['limitation'])}</p>

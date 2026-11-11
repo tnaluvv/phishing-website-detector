@@ -73,3 +73,40 @@ def test_empty_or_missing_coverage_is_unsupported():
     }
     assert unsupported_reason('https://www.coursera.org/', {}) is not None
     assert unsupported_reason('https://www.coursera.org/?q=AbC', {'query': {'0': 5}}) is not None
+
+
+@pytest.mark.parametrize('url', [
+    'http://127.0.0.1:5173/checker', 'https://127.2.3.4/',
+    'http://LOCALHOST.:8000/', 'https://app.localhost/path',
+    'http://[::1]/?page=1', 'http://[::ffff:127.0.0.1]/',
+])
+def test_loopback_hosts_are_outside_public_website_scope(url):
+    coverage = {category: {'0': 10, '1': 10} for category in ('root', 'path', 'query')}
+    assert 'local' in unsupported_reason(url, coverage).lower()
+
+
+@pytest.mark.parametrize('url', [
+    'https://localhost.example.org/', 'https://notlocalhost.org/',
+    'https://127.0.0.1@example.org/localhost', 'http://1.1.1.1/127.0.0.1',
+])
+def test_local_text_elsewhere_does_not_exclude_a_public_host(url):
+    assert unsupported_reason(url, {'root': {'0': 10, '1': 10}, 'path': {'0': 10, '1': 10}}) is None
+
+
+def test_chat_links_require_training_domains_in_both_classes_and_the_ordinary_category():
+    # Many chats on the same site still represent a single independent domain.
+    chat_id = 'a0000000-abcd-4000-8000-000000000000'
+    path = '/chat/' + chat_id
+    rows = tuple(Record(f'https://site-{label}-{i}.test{path}', label, f'site-{label}-{i}.test')
+                 for label in (0, 1) for i in range(5))
+    scope = training_coverage(rows[:4] + rows[5:] + (rows[0],) * 10)
+    url = 'https://claude.ai' + path
+    assert scope['chat_uuid'] == {'0': 4, '1': 5}
+    assert 'chat' in unsupported_reason(url, scope).lower()
+    supported = training_coverage(rows)
+    assert unsupported_reason(url + '/', supported) is None
+    assert 'query' in unsupported_reason(url + '?language=en', supported)
+    old = {'path': {'0': 90, '1': 120}, 'query': {'0': 90, '1': 120}}
+    assert 'chat' in unsupported_reason(url + '/?language=en', old).lower()
+    assert unsupported_reason('https://example.org/documents/' + chat_id, old) is None
+    assert unsupported_reason('https://claude.ai/chat/help', old) is None

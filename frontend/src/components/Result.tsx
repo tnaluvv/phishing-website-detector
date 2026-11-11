@@ -4,7 +4,7 @@ import type { Scan } from '../api/useChecker'
 const verdicts = {
   legitimate: { symbol: '✓', title: 'Likely legitimate', meaning: 'The URL patterns resemble legitimate examples in the training data.' },
   phishing: { symbol: '!', title: 'Potential phishing', meaning: 'The URL patterns resemble phishing examples in the training data.' },
-  inconclusive: { symbol: '?', title: 'Inconclusive', meaning: 'This type of address has too few comparable training examples.' },
+  inconclusive: { symbol: '?', title: 'Inconclusive', meaning: 'The checker could not assess this address.' },
 }
 
 export function Result({ scan }: { scan: Scan }) {
@@ -12,13 +12,14 @@ export function Result({ scan }: { scan: Scan }) {
     const result = scan.result
     const verdict = verdicts[result.verdict]
     return <section className="result" data-verdict={result.verdict}>
-      <div className="result-head"><span className="flag" aria-hidden="true">{verdict.symbol}</span>Model estimate</div>
+      <div className="result-head"><span className="flag" aria-hidden="true">{verdict.symbol}</span>
+        {result.verdict === 'inconclusive' ? 'Check result' : 'Model estimate'}</div>
       <h2>{verdict.title}</h2><p>{result.reason ?? verdict.meaning}</p>
       <dl className="checked-details">
         <dt>Actual hostname</dt><dd className="hostname" dir="ltr">{result.hostname}</dd>
         <dt>Checked address</dt><dd dir="ltr">{result.normalized_url}</dd>
       </dl>
-      <small>{modelName(result.model_name)} · {result.limitation}</small>
+      <small>{result.verdict !== 'inconclusive' && modelName(result.model_name) + ' · '}{result.limitation}</small>
       {result.synthetic && <p className="notice">This demonstration model was trained on synthetic data.</p>}
     </section>
   }
